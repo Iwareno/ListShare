@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ListShare</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <main class="app">
+        <header class="header">
+            <div class="brand">
+    <div class="brand-icon">
+        <div class="list-card card-back"></div>
+        <div class="list-card card-front">
+            <span>✓</span>
+            <span>✓</span>
+        </div>
+    </div>
+</div>
+            <div>
+                <h1>ListShare</h1>
+                <p>リストシェア</p>
+
+            </div>
+        </header>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h3>店舗一覧</h3>
+            </div>
+
+            <div id="storeList" class="store-list"></div>
+
+            <form id="storeForm" class="add-store-form">
+                <input id="storeInput" type="text" placeholder="新しい店舗名..." maxlength="30">
+                <button type="submit" class="primary-button">＋ 店舗追加</button>
+                <button type="button" id="cancelStore" class="secondary-button">キャンセル</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="list-header">
+                <h3 id="currentStoreName">買い物リスト</h3>
+                <button id="deleteStore" class="text-danger">店舗を削除</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <span>未購入</span>
+                    <strong id="remainingCount">0</strong>
+                </div>
+                <div class="stat">
+                    <span>購入済み</span>
+                    <strong id="completedCount">0</strong>
+                </div>
+                <div class="stat">
+                    <span>合計</span>
+                    <strong id="totalCount">0</strong>
+                </div>
+                
+            </div>
+
+            <div class="subsection" id="favoriteSection">
+                <h4>よく買うもの</h4>
+                <div id="favoriteList" class="shortcut-list"></div>
+            </div>
+
+            <div class="subsection">
+                <h4>登録済みの商品から追加</h4>
+                <div id="catalogList" class="catalog-list"></div>
+            </div>
+
+            <form id="productForm" class="product-form">
+                <input id="productInput" type="text" placeholder="商品名を入力..." maxlength="60">
+                <button type="submit" class="primary-button">＋ 追加</button>
+            </form>
+
+          <nav class="filters">
+    <div class="filter-buttons">
+        <button class="filter active" data-filter="all">すべて</button>
+        <button class="filter" data-filter="active">未購入</button>
+        <button class="filter" data-filter="completed">購入済み</button>
+    </div>
+
+    <span id="selectedStoreName" class="selected-store">-</span>
+          </nav>
+
+            <ul id="productList"></ul>
+
+            <div id="emptyState" class="empty">
+                <p>商品はまだありません</p>
+                <span>商品を追加してみよう。</span>
+            </div>
+
+            <div class="footer-info">
+                <button id="clearCompleted">購入済みを削除</button>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
