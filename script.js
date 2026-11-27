@@ -493,7 +493,7 @@ function renderFavorites() {
 
     if (favorites.length === 0) {
         favoriteList.innerHTML =
-            '<span class="mini-empty">商品リストの「★」から登録できるよ。</span>';
+            '<span class="mini-empty">商品リストの「★」から登録できます</span>';
         return;
     }
 
