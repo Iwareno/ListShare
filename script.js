@@ -346,7 +346,7 @@ storeForm.addEventListener("submit", event => {
     );
 
     if (duplicated) {
-        alert("同じ名前の店舗がすでにあります。");
+        alert("同じ名前の店舗がすでにあります");
         return;
     }
 
@@ -376,7 +376,7 @@ deleteStoreButton.addEventListener("click", async () => {
     if (!store) return;
 
     if (stores.length <= 1) {
-        alert("最後の店舗は削除できません。");
+        alert("最後の店舗は削除できません");
         return;
     }
 
@@ -411,7 +411,7 @@ productForm.addEventListener("submit", event => {
         const added = addProductToStore(existingProduct);
 
         if (!added) {
-            alert("この商品はすでにこの店舗に登録されています。");
+            alert("この商品はすでにこの店舗に登録されています");
         }
 
         productInput.value = "";
@@ -547,7 +547,7 @@ function renderCatalog() {
 
     if (availableProducts.length === 0) {
         catalogList.innerHTML =
-            '<span class="mini-empty">追加できる商品はありません。</span>';
+            '<span class="mini-empty">追加できる商品はありません</span>';
         return;
     }
 
@@ -681,7 +681,7 @@ clearCompleted.addEventListener("click", async () => {
     });
 
     if (completedIds.length === 0) {
-    await showConfirmDialog("購入済みの商品はありません。", true);
+    await showConfirmDialog("購入済みの商品はありません", true);
     return;
     }
 
