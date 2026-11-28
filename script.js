@@ -35,6 +35,7 @@ function createId() {
 
 let stores = [{ id: createId(), name: "買い物リスト", productIds: [] }];
 let products = [];
+let favorites = [];
 let activeStoreId = stores[0].id;
 let currentFilter = "all";
 let currentCategory = "all";
@@ -47,6 +48,15 @@ function loadData() {
             const data = JSON.parse(saved);
             if (Array.isArray(data.stores) && Array.isArray(data.products)) {
                 products = data.products;
+                favorites = Array.isArray(data.favorites)
+    ? data.favorites
+    : data.products
+        .filter(product => product.favorite)
+        .map(product => ({
+            name: product.name,
+            quantity: product.quantity || 1,
+            category: product.category || "食品"
+        }));
                 if (Array.isArray(data.categories)) {
                     CATEGORIES = [...new Set(["食品", "日用品", ...data.categories.filter(name => typeof name === "string" && name.trim())])];
                 }
@@ -98,7 +108,13 @@ function loadData() {
 }
 
 function saveData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ stores, products, activeStoreId, categories: CATEGORIES }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    stores,
+    products,
+    favorites,
+    activeStoreId,
+    categories: CATEGORIES
+}));
 }
 
 // ======================================
@@ -161,55 +177,88 @@ function showEditDialog(product) {
     return new Promise(resolve => {
         const dialog = document.createElement("dialog");
         dialog.className = "kaikeep-dialog";
+
         const heading = document.createElement("div");
         heading.className = "dialog-title";
         heading.textContent = "商品を編集";
+
         const nameInput = document.createElement("input");
         nameInput.type = "text";
         nameInput.maxLength = 60;
         nameInput.value = product.name;
         nameInput.className = "dialog-input";
+        nameInput.placeholder = "商品名";
+
+        const quantityInput = document.createElement("input");
+        quantityInput.type = "number";
+        quantityInput.min = "1";
+        quantityInput.max = "999";
+        quantityInput.step = "1";
+        quantityInput.value = product.quantity || 1;
+        quantityInput.className = "dialog-input";
+        quantityInput.setAttribute("aria-label", "個数");
+        quantityInput.placeholder = "個数";
+
         const categorySelect = document.createElement("select");
         categorySelect.className = "dialog-input";
+
         CATEGORIES.forEach(category => {
             const option = document.createElement("option");
             option.value = category;
             option.textContent = category;
             categorySelect.appendChild(option);
         });
+
         categorySelect.value = product.category || "食品";
+
         const buttons = document.createElement("div");
         buttons.className = "dialog-buttons";
+
         const cancel = document.createElement("button");
         cancel.className = "dialog-cancel";
         cancel.textContent = "キャンセル";
         cancel.addEventListener("click", () => dialog.close("cancel"));
+
         const save = document.createElement("button");
         save.className = "dialog-confirm";
         save.textContent = "保存";
+
         save.addEventListener("click", () => {
             const name = nameInput.value.trim();
+            const quantity = Number(quantityInput.value);
+
             if (!name) {
                 nameInput.focus();
                 return;
             }
-            dialog.returnValue = "save";
+
+            if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) {
+                quantityInput.focus();
+                return;
+            }
+
             product.name = name;
+            product.quantity = quantity;
             product.category = categorySelect.value;
+
             dialog.close("save");
         });
+
         buttons.append(cancel, save);
-        dialog.append(heading, nameInput, categorySelect, buttons);
+        dialog.append(heading, nameInput, quantityInput, categorySelect, buttons);
+
         dialog.addEventListener("close", () => {
             resolve(dialog.returnValue === "save");
             dialog.remove();
         });
+
         document.body.appendChild(dialog);
         dialog.showModal();
         nameInput.focus();
         nameInput.select();
     });
 }
+
 function showAddCategoryDialog() {
     return new Promise(resolve => {
         const dialog = document.createElement("dialog");
@@ -474,7 +523,23 @@ function toggleCompleted(productId, checked) {
 function toggleFavorite(productId) {
     const product = getProduct(productId);
     if (!product) return;
-    product.favorite = !product.favorite;
+
+    const index = favorites.findIndex(item => item.name === product.name);
+
+    if (index !== -1) {
+        // お気に入り解除
+        favorites.splice(index, 1);
+        product.favorite = false;
+    } else {
+        // お気に入り登録
+        favorites.push({
+            name: product.name,
+            quantity: product.quantity || 1,
+            category: product.category || "食品"
+        });
+        product.favorite = true;
+    }
+
     saveData();
     renderAll();
 }
@@ -484,23 +549,66 @@ function toggleFavorite(productId) {
 // ======================================
 function renderFavorites() {
     favoriteList.innerHTML = "";
-    const favorites = products.filter(product => product.favorite);
+
     if (favorites.length === 0) {
         favoriteList.innerHTML = '<span class="mini-empty">商品リストの「★」から登録できます</span>';
         return;
     }
-    favorites.forEach(product => {
+
+    favorites.forEach(favorite => {
         const wrapper = document.createElement("div");
         wrapper.className = "favorite-item";
+
         const button = document.createElement("button");
         button.className = "shortcut-button";
-        button.textContent = `${product.name} ×${product.quantity || 1}`;
-        button.disabled = true;
+        button.textContent = `${favorite.name} ×${favorite.quantity || 1}`;
+
+        // お気に入りから商品を再追加
+        button.addEventListener("click", () => {
+            const store = getActiveStore();
+            if (!store) return;
+
+            const exists = products.some(product =>
+                store.productIds.includes(product.id) &&
+                product.name === favorite.name
+            );
+
+            if (exists) return;
+
+            const product = {
+                id: createId(),
+                name: favorite.name,
+                quantity: favorite.quantity || 1,
+                category: favorite.category || "食品",
+                completed: false,
+                favorite: true
+            };
+
+            products.push(product);
+            store.productIds.push(product.id);
+
+            saveData();
+            renderAll();
+        });
+
         const removeButton = document.createElement("button");
         removeButton.className = "favorite-remove";
         removeButton.textContent = "★";
-        removeButton.title = "よく買うものから解除";
-        removeButton.addEventListener("click", () => toggleFavorite(product.id));
+        removeButton.title = "お気に入りから解除";
+
+        removeButton.addEventListener("click", () => {
+            favorites = favorites.filter(item => item.name !== favorite.name);
+
+            products.forEach(product => {
+                if (product.name === favorite.name) {
+                    product.favorite = false;
+                }
+            });
+
+            saveData();
+            renderAll();
+        });
+
         wrapper.append(button, removeButton);
         favoriteList.appendChild(wrapper);
     });
