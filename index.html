@@ -38,8 +38,32 @@
 
         <section class="panel">
             <div class="list-header">
-                <h3 id="currentStoreName">買い物リスト</h3>
-            </div>
+    <h3 id="currentStoreName">買い物リスト</h3>
+
+    <div class="category-management">
+
+        <section class="category-panel" id="categoryPanel">
+
+            <button type="button" id="categoryMenuButton">
+                すべて ▼
+            </button>
+
+            <div id="categoryList" class="store-list category-list"></div>
+
+            <form id="categoryForm" class="category-add-form" hidden>
+                <input id="categoryInput" type="text" maxlength="20" placeholder="新しい分類名">
+                <button type="submit" class="primary-button">追加</button>
+                <button type="button" id="cancelCategory" class="secondary-button">キャンセル</button>
+            </form>
+
+        </section>
+
+        <button type="button" id="addCategoryButton" class="add-category-button">
+            ＋ 分類を追加
+        </button>
+
+    </div>
+</div>
 
 
             <div class="subsection" id="favoriteSection">
@@ -70,20 +94,7 @@
     
 
 <div class="category-area">
-
-    <!-- 分類パネル -->
-    <section class="panel category-panel" id="categoryPanel">
-        
-<div class="section-heading">
-    <button type="button" id="categoryMenuButton">
-        すべて ▼
-    </button>
-
-    <button type="button" id="addCategoryButton" class="add-category-button">
-        ＋ 分類を追加
-    </button>
-</div>
-
+    <section class="category-panel" id="categoryPanel">
 
         <form id="categoryForm" class="category-add-form" hidden>
             <input id="categoryInput" type="text" maxlength="20" placeholder="新しい分類名">
@@ -91,9 +102,7 @@
             <button type="button" id="cancelCategory" class="secondary-button">キャンセル</button>
         </form>
 
-        <div id="categoryList" class="store-list category-list"></div>
     </section>
-
 </div>
 
 
