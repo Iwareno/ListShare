@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "listshare-v1";
+const CACHE_NAME = "categol-v2";
 
 const APP_FILES = [
     "./",
