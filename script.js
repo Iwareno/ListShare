@@ -1,3 +1,27 @@
+
+// バージョン履歴
+
+const VERSION_HISTORY = [
+    {
+        version: "0.0.1",
+        date: "2026/11/27",
+        changes: [
+            "ListShareをリリース",
+        ]
+    },
+    {
+        version: "1.0.0",
+        date: "2026/11/28",
+        changes: [
+            "ListShareからCategolに名称変更",
+            "店舗ごとを削除し、分類での変更へ",
+            "バージョン履歴の表示機能を追加",
+        ]
+    }
+];
+
+// バージョン履歴
+
 // ======================================
 // ListShare データ管理
 // ======================================
@@ -581,3 +605,31 @@ if ("serviceWorker" in navigator) {
     });
 }
 
+// バージョン履歴の表示機能
+
+const versionToggle = document.getElementById("versionToggle");
+const versionHistory = document.getElementById("versionHistory");
+
+if (versionToggle && versionHistory) {
+    versionToggle.addEventListener("click", () => {
+        versionHistory.hidden = !versionHistory.hidden;
+
+        const versionToggleText = document.getElementById("versionToggleText");
+
+if (versionToggleText) {
+    versionToggleText.textContent = versionHistory.hidden
+        ? "バージョン履歴"
+        : "履歴を閉じる";
+}
+    });
+
+    versionHistory.innerHTML = VERSION_HISTORY.map(item => `
+        <div class="version-item">
+            <h3>Ver. ${item.version}</h3>
+            <p>${item.date}</p>
+            <ul>
+                ${item.changes.map(change => `<li>${change}</li>`).join("")}
+            </ul>
+        </div>
+    `).join("");
+}

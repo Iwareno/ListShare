@@ -41,10 +41,27 @@ button {
 .header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
     margin-bottom: 30px;
 }
 
+.header-title {
+    flex: 1;
+}
+
+#versionHistory {
+    position: absolute;
+    top: 65px;
+    right: 0;
+    z-index: 10;
+    width: min(320px, 90vw);
+    padding: 14px;
+    border: 1px solid #d5e5d9;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
 .logo {
     display: grid;
     place-items: center;
@@ -944,4 +961,67 @@ input::placeholder {
 
 .category-dropdown {
     position: relative;
+}
+
+/* バージョン履歴 */
+.version-section {
+    margin: 24px 0;
+    padding: 16px;
+    border: 1px solid #d5e5d9;
+    border-radius: 12px;
+    background: #f7fcf8;
+}
+
+#versionToggle {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    margin-left: auto;
+    flex-shrink: 0;
+    border: 1px solid #c8dfcf;
+    border-radius: 8px;
+    background: #f7fcf8;
+    color: #263b2d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+#versionHistory {
+    margin-top: 16px;
+}
+
+#versionHistory[hidden] {
+    display: none;
+}
+
+.version-item {
+    padding: 14px 0;
+    border-bottom: 1px solid #d5e5d9;
+}
+
+.version-item:last-child {
+    border-bottom: none;
+}
+
+.version-item h3 {
+    margin: 0 0 6px;
+    color: #263b2d;
+    font-size: 16px;
+}
+
+.version-item p {
+    margin: 0 0 8px;
+    color: #718078;
+    font-size: 12px;
+}
+
+.version-item ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #43564a;
+    font-size: 13px;
+    line-height: 1.8;
 }
