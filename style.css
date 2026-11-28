@@ -140,11 +140,10 @@ button {
     white-space: nowrap;
 }
 
-.add-store-form,
-.product-form {
+.add-store-form{
     display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
+    flex-direction: column;
+    gap: 8px;
 }
 
 input[type="text"] {
@@ -163,11 +162,6 @@ input[type="text"]:focus {
 
 input::placeholder {
     color: #a0a6af;
-}
-
-.add-store-form input,
-.product-form input {
-    flex: 1;
 }
 
 .primary-button,
@@ -298,11 +292,6 @@ input::placeholder {
 .mini-empty {
     color: var(--muted);
     font-size: 11px;
-}
-
-/* 商品入力欄と登録済み商品の間隔 */
-.product-form {
-    margin-top: 24px;
 }
 
 .filters {
@@ -457,11 +446,6 @@ input::placeholder {
         font-size: 9px;
     }
 
-    .add-store-form input,
-    .product-form input {
-        flex-basis: 100%;
-    }
-
     .add-store-form button,
     .product-form button {
         flex: 1;
@@ -531,4 +515,389 @@ input::placeholder {
     font-size: 13px;
     font-weight: bold;
     line-height: 12px;
+}
+
+/* 分類タブ */
+.category-list {
+    display: none;
+    grid-template-columns: 1fr;
+    margin-bottom: 0;
+}
+
+/* 分類メニューを開いたとき */
+.category-panel.open .category-list {
+    display: grid;
+}
+
+.category-button {
+    justify-content: center;
+    min-height: 46px;
+    font-size: 14px;
+}
+
+.category-button:not([data-category="all"]).active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #edf4ff;
+}
+
+.product-quantity {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+.edit-button {
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--accent);
+    background: white;
+    font-size: 11px;
+}
+.kaikeep-dialog {
+    width: min(380px, calc(100% - 40px));
+    padding: 24px;
+    border: none;
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+.kaikeep-dialog::backdrop { background: rgba(0,0,0,.5); }
+.dialog-title { margin-bottom: 12px; font-size: 18px; font-weight: 700; }
+.dialog-message { margin: 0 0 22px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.dialog-buttons { display: flex; gap: 9px; margin-top: 18px; }
+.dialog-buttons button { flex: 1; min-height: 42px; border: 0; border-radius: 9px; font-weight: 700; }
+.dialog-cancel { color: var(--text); background: #f0f1f3; }
+.dialog-confirm { color: #fff; background: var(--accent); }
+.dialog-input { display: block; width: 100%; margin: 10px 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+@media (max-width: 500px) {
+    .category-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .category-button { padding: 10px 5px; font-size: 12px; }
+    .product-form select { flex: 1; }
+    .product-form input[type="number"] { width: 70px; }
+    .product-quantity { font-size: 11px; }
+    .edit-button, .favorite-toggle, .delete-button { padding: 7px 6px; }
+}
+
+
+/* 追加：分類のカスタマイズ */
+.add-category-button {
+    padding: 7px 11px;
+    border: 1px solid #b8dfc5;
+    border-radius: 8px;
+    color: #176b39;
+    background: #eff9f2;
+    font-size: 12px;
+    font-weight: 700;
+}
+.category-add-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    width: 100%;
+}
+
+.category-add-form[hidden] {
+    display: none;
+}
+
+.category-add-form input {
+    flex: 1;
+    min-width: 120px;
+}
+
+.category-add-form[hidden] { display: none; }
+.category-add-form input {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+/* 商品リストを見やすく強調 */
+.product-item {
+    border: 1px solid #c5e3ce;
+    background: #f0faf3;
+    box-shadow: 0 2px 6px rgba(36, 131, 75, .07);
+}
+.product-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #203d2b;
+}
+.product-item.completed {
+    border-color: #dfe7e1;
+    border-left-color: #aab8ae;
+    background: #f4f6f4;
+}
+.product-item.completed .product-name {
+    color: #818b83;
+}
+@media (max-width: 500px) {
+    .product-form { grid-template-columns: minmax(0, 1fr) 50px 75px auto; }
+    .product-form input[type="number"] { width: 54px; }
+    .product-form #productInput { font-size: 16px; }
+    .product-name { font-size: 14px; }
+}
+
+.product-options select {
+    flex: 1;
+    min-width: 0;
+}
+
+.product-options input {
+    width: 65px;
+    flex-shrink: 0;
+}
+
+
+/* 分類エリアを横並びにする */
+.category-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+/* 分類パネルの配置を固定 */
+.category-panel {
+    position: relative;
+    width: 100%;
+    padding: 12px 16px;
+}
+
+#categoryMenuButton {
+    justify-self: start;
+}
+
+#addCategoryButton {
+    justify-self: end;
+    flex-shrink: 0;
+}
+
+.category-panel .category-add-form input {
+    flex: 1;
+    min-width: 120px;
+}
+.category-panel .category-add-form[hidden] {
+    display: none;
+}
+
+.category-panel #categoryMenuButton {
+    border: none;
+    background: transparent;
+    font-weight: 600;
+    padding: 8px;
+    cursor: pointer;
+}
+
+/* 分類一覧 */
+.category-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 20;
+    min-width: 140px;
+    padding: 8px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+    flex-direction: column;
+}
+
+/* 開いたとき */
+.category-panel.open .category-list {
+    display: flex;
+}
+
+
+.filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.category-area {
+    margin-bottom: 0;
+    flex-shrink: 0;
+}
+
+#categoryAllButton {
+    position: relative;
+    z-index: 30;
+    pointer-events: auto;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* 分類選択のサイズ */
+.product-form #productCategory {
+    width: 120px;
+    flex: 0 0 60px;
+    height: 42px;
+    font-size: 14px;
+}
+
+/* 個数入力のサイズ */
+.product-form #productQuantity {
+    width: 65px;
+    flex: 0 0 65px;
+    height: 42px;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* 個数を2番目に配置 */
+.product-form #productQuantity {
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+}
+
+/* 追加ボタン */
+.product-form .primary-button {
+    grid-column: 4;
+    white-space: nowrap;
+}
+
+/* 追加ボタン */
+.product-form .primary-button {
+    grid-column: 4;
+    white-space: nowrap;
+}
+
+/* 商品名 */
+#productInput {
+    width: 100%;
+    min-width: 0;
+}
+
+/* 個数 */
+#productQuantity {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    text-align: center;
+}
+
+/* 分類 */
+#productCategory {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    font-size: 14px;
+}
+
+/* 追加ボタン */
+.product-form .primary-button {
+    white-space: nowrap;
+}
+
+/* 商品追加フォーム */
+.product-form {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 60px 90px auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.product-form input,
+.product-form select {
+    border: 1px solid #c8dfcf;
+    border-radius: 10px;
+    background: #f7fcf8;
+    color: #263b2d;
+    box-shadow: 0 2px 5px rgba(36, 131, 75, .06);
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.product-form #productInput {
+    grid-column: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 15px;
+}
+
+.product-form #productQuantity {
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.product-form #productCategory {
+    grid-column: 3;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 7px;
+    font-size: 13px;
+}
+
+.product-form .primary-button {
+    grid-column: 4;
+    min-height: 44px;
+    border-radius: 10px;
+    box-shadow: 0 3px 7px rgba(36, 131, 75, .15);
+    white-space: nowrap;
+}
+
+.product-form input:focus,
+.product-form select:focus {
+    outline: none;
+    border-color: #24834B;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(36, 131, 75, .12);
+}
+
+.category-delete-button {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: #fff0f0;
+    color: #e05252;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s ease;
+}
+
+.category-delete-button:hover {
+    background: #e05252;
+    color: #fff;
+    transform: scale(1.1);
+}
+
+.category-delete-button:active {
+    transform: scale(0.92);
+}
+
+.category-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+}
+
+.category-button {
+    flex: 1;
+}
+
+.category-delete-button {
+    flex-shrink: 0;
 }
