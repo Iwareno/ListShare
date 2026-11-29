@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "categol-v2";
+const CACHE_NAME = "categol-v３";
 
 const APP_FILES = [
     "./",
