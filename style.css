@@ -46,22 +46,32 @@ button {
     margin-bottom: 30px;
 }
 
+/* 設定ボタン */
+.settings-toggle {
+    padding: 8px 12px;
+    border: 1px solid #c8dfcf;
+    border-radius: 8px;
+    background: #f7fcf8;
+    color: #263b2d;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+.settings-toggle:hover {
+    background: #eaf5ed;
+}
+
+.settings-toggle:active {
+    transform: scale(0.97);
+}
+
 .header-title {
     flex: 1;
 }
 
-#versionHistory {
-    position: absolute;
-    top: 65px;
-    right: 0;
-    z-index: 10;
-    width: min(320px, 90vw);
-    padding: 14px;
-    border: 1px solid #d5e5d9;
-    border-radius: 12px;
-    background: #ffffff;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-}
 .logo {
     display: grid;
     place-items: center;
@@ -311,20 +321,86 @@ input::placeholder {
     font-size: 11px;
 }
 
+
 .filters {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
+    flex-wrap: wrap;
     margin-top: 25px;
     padding-bottom: 14px;
     border-bottom: 1px solid var(--border);
 }
 
+
 .filter-buttons {
     display: flex;
     gap: 8px;
 }
+
+
+/* 並び替えフィルター */
+.sort-filter {
+    position: relative;
+    z-index: 20;
+}
+
+#sortFilterToggle {
+    padding: 9px 14px;
+    border: 1px solid #a7bfad;
+    border-radius: 9px;
+    background: #f4fdf6;
+    color: #3b3b3b;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#sortFilterMenu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    z-index: 30;
+    width: 220px;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #C8DFCF;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+#sortFilterMenu[hidden],
+#sortOrderOptions[hidden] {
+    display: none;
+}
+
+#sortOrderToggle {
+    width: 100%;
+    text-align: left;
+}
+
+#sortOrderOptions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+#sortOrderOptions button {
+    width: 100%;
+    text-align: left;
+}
+
+#sortFilterMenu label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 13px;
+}
+
 
 .selected-store {
     font-size: 14px;
@@ -733,15 +809,6 @@ input::placeholder {
     display: flex;
 }
 
-
-.filters {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
 #categoryAllButton {
     position: relative;
     z-index: 30;
@@ -997,11 +1064,6 @@ input::placeholder {
     display: none;
 }
 
-.version-item {
-    padding: 14px 0;
-    border-bottom: 1px solid #d5e5d9;
-}
-
 .version-item:last-child {
     border-bottom: none;
 }
@@ -1024,4 +1086,192 @@ input::placeholder {
     color: #43564a;
     font-size: 13px;
     line-height: 1.8;
+}
+
+/* 設定・サブ画面 */
+.settings-panel {
+    background: var(--panel, #fff);
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 16px 0;
+    min-height: 300px;
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 16px;
+}
+
+.settings-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.back-button {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 15px;
+    cursor: pointer;
+    padding: 8px 0;
+}
+
+.settings-menu {
+    display: flex;
+    flex-direction: column;
+}
+
+.settings-menu-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 18px 8px;
+    border: none;
+    border-bottom: 1px solid #e5e7eb;
+    background: transparent;
+    text-align: left;
+    font-size: 15px;
+    cursor: pointer;
+    color: inherit;
+}
+
+.settings-menu-item span {
+    font-size: 24px;
+    color: #999;
+}
+
+.settings-section {
+    padding: 16px 0;
+}
+
+
+.settings-section button {
+    padding: 12px 20px;
+    margin: 6px 8px 6px 0;
+    border: 1px solid #96b1bc;
+    border-radius: 10px;
+    background: #eef7fd;
+    color: #182934;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.settings-section button:hover {
+    background: rgb(172, 185, 200);
+}
+
+.settings-section button:active {
+    transform: scale(0.97);
+}
+
+.settings-section p {
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+.settings-section label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.version-item {
+    padding: 16px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.version-item h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.version-item p {
+    color: #888;
+    font-size: 13px;
+}
+
+.version-item ul {
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+#versionHistory {
+    position: static;
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.version-item {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 16px 0;
+    border-bottom: 1px solid #d5e5d9;
+}
+
+#versionHistory .version-item:first-child {
+    padding-top: 0;
+}
+
+/* 並び替えメニュー */
+.sort-menu-title {
+    margin: 2px 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #315B40;
+}
+
+.sort-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 10px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #223625;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sort-option:hover{
+    background: #F0F9F4;
+}
+.sort-option.selected {
+    background: #E2F0E6;
+}
+
+.sort-check {
+    font-weight: 700;
+    color: #315B40;
+}
+
+.sort-menu-divider {
+    height: 1px;
+    margin: 8px 0;
+    background: #C8DFCF;
+}
+
+.favorite-priority-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #223625;
 }

@@ -25,6 +25,15 @@ const VERSION_HISTORY = [
             "お気に入りにした商品を削除するとよく買うものからも消えてしまう問題の修正",
             "商品の編集で個数を変更できない問題の修正",
         ]
+    },
+    {
+        version: "1.2.0",
+        date: "2026/11/29",
+        changes: [
+            "設定画面の追加",
+            "バックアップ・復元機能の追加",
+            "フィルターの追加",
+        ]
     }
 ];
 
@@ -509,15 +518,28 @@ async function editProduct(product) {
     }
 }
 
+
 async function removeProduct(productId) {
     const product = getProduct(productId);
     if (!product) return;
-    if (!await showDialog(`「${product.name}」を削除しますか？`, "削除の確認", "削除する", true)) return;
+
+    const confirmDelete = localStorage.getItem("confirmProductDelete") !== "false";
+
+    if (confirmDelete) {
+        if (!await showDialog(
+            `「${product.name}」を削除しますか？`,
+            "削除の確認",
+            "削除する",
+            true
+        )) return;
+    }
+
     getActiveStore().productIds = getActiveStore().productIds.filter(id => id !== productId);
     products = products.filter(item => item.id !== productId);
     saveData();
     renderAll();
 }
+
 
 function toggleCompleted(productId, checked) {
     const product = getProduct(productId);
@@ -632,6 +654,27 @@ function renderProducts() {
     if (currentFilter === "active") filtered = filtered.filter(product => !product.completed);
     if (currentFilter === "completed") filtered = filtered.filter(product => product.completed);
 
+
+    // 並び替え
+    const sortOrder = localStorage.getItem("sortOrder") || "added";
+    const favoritePriority = localStorage.getItem("favoritePriority") === "true";
+
+    filtered.sort((a, b) => {
+        // お気に入りを優先
+        if (favoritePriority && a.favorite !== b.favorite) {
+            return a.favorite ? -1 : 1;
+        }
+
+        // あいうえお順
+        if (sortOrder === "name") {
+            return a.name.localeCompare(b.name, "ja");
+        }
+
+        // 追加順
+        return 0;
+    });
+
+
     filtered.forEach(product => {
         const item = document.createElement("li");
         item.className = "product-item";
@@ -720,24 +763,81 @@ if ("serviceWorker" in navigator) {
     });
 }
 
-// バージョン履歴の表示機能
+// 画面切り替え機能
 
-const versionToggle = document.getElementById("versionToggle");
-const versionHistory = document.getElementById("versionHistory");
+const settingsToggle = document.getElementById("settingsToggle");
+const settingsPanel = document.getElementById("settingsPanel");
+const settingsBack = document.getElementById("settingsBack");
+const productPage = document.getElementById("productPage");
 
-if (versionToggle && versionHistory) {
-    versionToggle.addEventListener("click", () => {
-        versionHistory.hidden = !versionHistory.hidden;
+const pageIds = [
+    "productPage",
+    "settingsPanel",
+    "dataPage",
+    "behaviorPage",
+    "aboutPage",
+    "updatePage"
+];
 
-        const versionToggleText = document.getElementById("versionToggleText");
-
-if (versionToggleText) {
-    versionToggleText.textContent = versionHistory.hidden
-        ? "バージョン履歴"
-        : "履歴を閉じる";
-}
+function showPage(pageId) {
+    pageIds.forEach(id => {
+        const page = document.getElementById(id);
+        if (page) {
+            page.hidden = id !== pageId;
+        }
     });
 
+    if (settingsToggle) {
+        settingsToggle.hidden = pageId !== "productPage";
+    }
+
+    window.scrollTo(0, 0);
+}
+
+// 設定画面を開く
+if (settingsToggle) {
+    settingsToggle.addEventListener("click", () => {
+        showPage("settingsPanel");
+    });
+}
+
+// 商品リストに戻る
+if (settingsBack) {
+    settingsBack.addEventListener("click", () => {
+        showPage("productPage");
+    });
+}
+
+// 設定項目を開く
+document.querySelectorAll(".settings-menu-item").forEach(button => {
+    button.addEventListener("click", () => {
+        const targetPage = button.dataset.page;
+
+        if (pageIds.includes(targetPage)) {
+            showPage(targetPage);
+        }
+    });
+});
+
+// 各設定画面から設定一覧に戻る
+document.querySelectorAll(".back-button[data-back]").forEach(button => {
+    button.addEventListener("click", () => {
+        showPage(button.dataset.back);
+    });
+});
+
+// アプリのバージョン表示
+const appVersion = document.getElementById("appVersion");
+
+if (appVersion && VERSION_HISTORY.length > 0) {
+    appVersion.textContent =
+        "Ver. " + VERSION_HISTORY[VERSION_HISTORY.length - 1].version;
+}
+
+// アップデート情報の表示
+const versionHistory = document.getElementById("versionHistory");
+
+if (versionHistory) {
     versionHistory.innerHTML = VERSION_HISTORY.map(item => `
         <div class="version-item">
             <h3>Ver. ${item.version}</h3>
@@ -748,3 +848,207 @@ if (versionToggleText) {
         </div>
     `).join("");
 }
+
+// バックアップ機能
+
+const backupButton = document.getElementById("backupButton");
+
+if (backupButton) {
+    backupButton.addEventListener("click", () => {
+        const backupData = {
+            stores,
+            products,
+            favorites,
+            activeStoreId,
+            categories: CATEGORIES,
+            backupDate: new Date().toISOString(),
+            app: "Categol"
+        };
+
+        const blob = new Blob(
+            [JSON.stringify(backupData, null, 2)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        const date = new Date().toISOString().slice(0, 10);
+
+        link.href = url;
+        link.download = `Categol-backup-${date}.json`;
+        link.click();
+
+        URL.revokeObjectURL(url);
+    });
+}// データ復元機能
+
+const restoreButton = document.getElementById("restoreButton");
+const restoreFile = document.getElementById("restoreFile");
+
+if (restoreButton && restoreFile) {
+    restoreButton.addEventListener("click", () => {
+        restoreFile.click();
+    });
+
+    restoreFile.addEventListener("change", async () => {
+        const file = restoreFile.files[0];
+
+        if (!file) return;
+
+        try {
+            const text = await file.text();
+            const data = JSON.parse(text);
+
+            // バックアップデータの確認
+            if (
+                !Array.isArray(data.stores) ||
+                !Array.isArray(data.products) ||
+                !Array.isArray(data.favorites) ||
+                !Array.isArray(data.categories)
+            ) {
+                throw new Error("バックアップデータの形式が正しくありません");
+            }
+
+            const confirmed = await showDialog(
+                "現在のデータはすべてバックアップの内容に置き換わります。よろしいですか？",
+                "データの復元",
+                "復元する",
+                true
+            );
+
+            if (!confirmed) return;
+
+            stores = data.stores;
+            products = data.products;
+            favorites = data.favorites;
+            activeStoreId = data.activeStoreId;
+            CATEGORIES = data.categories;
+
+            saveData();
+            renderAll();
+
+            await showDialog(
+                "データを復元しました。",
+                "復元完了",
+                "OK",
+                false
+            );
+
+        } catch (error) {
+            console.error(error);
+
+            await showDialog(
+                "バックアップファイルを読み込めませんでした。",
+                "復元エラー",
+                "OK",
+                false
+            );
+        } finally {
+            restoreFile.value = "";
+        }
+    });
+}
+
+
+// 商品削除確認設定
+
+const confirmProductDelete = document.getElementById("confirmProductDelete");
+
+// 保存済みの設定を読み込む
+if (confirmProductDelete) {
+    confirmProductDelete.checked =
+        localStorage.getItem("confirmProductDelete") !== "false";
+
+    // 設定変更時に保存
+    confirmProductDelete.addEventListener("change", () => {
+        localStorage.setItem(
+            "confirmProductDelete",
+            confirmProductDelete.checked
+        );
+    });
+}
+
+
+// フィルターメニューの開閉
+
+const sortFilterToggle = document.getElementById("sortFilterToggle");
+const sortFilterMenu = document.getElementById("sortFilterMenu");
+const sortFilterArrow = document.getElementById("sortFilterArrow");
+
+if (sortFilterToggle && sortFilterMenu) {
+    sortFilterToggle.addEventListener("click", () => {
+        const isHidden = sortFilterMenu.hidden;
+
+        sortFilterMenu.hidden = !isHidden;
+
+        if (sortFilterArrow) {
+            sortFilterArrow.textContent = isHidden ? "⌃" : "⌄";
+        }
+    });
+}
+
+// お気に入り優先表示
+
+const favoritePriorityToggle = document.getElementById("favoritePriority");
+
+if (favoritePriorityToggle) {
+    favoritePriorityToggle.checked =
+        localStorage.getItem("favoritePriority") === "true";
+
+    favoritePriorityToggle.addEventListener("change", () => {
+        localStorage.setItem(
+            "favoritePriority",
+            favoritePriorityToggle.checked
+        );
+
+        renderProducts();
+    });
+}
+
+// メニューの外側をクリックしたら閉じる
+document.addEventListener("click", (event) => {
+    if (
+        sortFilterMenu &&
+        !sortFilterMenu.hidden &&
+        !event.target.closest(".sort-filter")
+    ) {
+        sortFilterMenu.hidden = true;
+
+        if (sortFilterArrow) {
+            sortFilterArrow.textContent = "⌄";
+        }
+    }
+});
+
+// 並び順の選択
+
+const sortOptions = document.querySelectorAll(".sort-option[data-sort]");
+
+function updateSortSelection() {
+    const currentSortOrder = localStorage.getItem("sortOrder") || "added";
+
+    sortOptions.forEach(button => {
+        const check = button.querySelector(".sort-check");
+
+        if (check) {
+            check.textContent =
+                button.dataset.sort === currentSortOrder ? "✓" : "";
+        }
+
+        button.classList.toggle(
+            "selected",
+            button.dataset.sort === currentSortOrder
+        );
+    });
+}
+
+updateSortSelection();
+
+sortOptions.forEach(button => {
+    button.addEventListener("click", () => {
+        localStorage.setItem("sortOrder", button.dataset.sort);
+        updateSortSelection();
+        renderProducts();
+    });
+});

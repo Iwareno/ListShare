@@ -34,20 +34,83 @@
                 <p>カテゴル</p>
             </div>
 
-            <button id="versionToggle" type="button"
-        aria-label="バージョン履歴" title="バージョン履歴">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
-        stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="9"></circle>
-        <path d="M12 7v5l3 2"></path>
-    </svg>
-</button>
-
-            <div id="versionHistory" hidden></div>
+            <button id="settingsToggle" class="settings-toggle" type="button" aria-label="設定">
+            ⚙ 設定
+            </button>
         </header>
 
-        <section class="panel">
+        <!-- 設定画面 -->
+<section id="settingsPanel" class="settings-panel" hidden>
+    <div class="settings-header">
+        <button class="back-button" id="settingsBack">← 戻る</button>
+        <h2>設定</h2>
+    </div>
+
+    <div class="settings-menu">
+        <button class="settings-menu-item" data-page="dataPage">
+            データ管理 <span>›</span>
+        </button>
+        <button class="settings-menu-item" data-page="behaviorPage">
+            動作設定 <span>›</span>
+        </button>
+        <button class="settings-menu-item" data-page="aboutPage">
+            アプリ情報 <span>›</span>
+        </button>
+        <button class="settings-menu-item" data-page="updatePage">
+            アップデート情報 <span>›</span>
+        </button>
+    </div>
+</section>
+
+<!-- データ管理画面 -->
+<section id="dataPage" class="settings-panel sub-page" hidden>
+    <div class="settings-header">
+        <button class="back-button" data-back="settingsPanel">← 戻る</button>
+        <h2>データ管理</h2>
+    </div>
+    <div class="settings-section">
+        <button id="backupButton" type="button">バックアップ</button>
+        <button id="restoreButton" type="button">データを復元</button>
+        <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+    </div>
+</section>
+
+<!-- 動作設定画面 -->
+<section id="behaviorPage" class="settings-panel sub-page" hidden>
+    <div class="settings-header">
+        <button class="back-button" data-back="settingsPanel">← 戻る</button>
+        <h2>動作設定</h2>
+    </div>
+    <div class="settings-section">
+        <label>
+            <input id="confirmProductDelete" type="checkbox" checked>
+            商品削除時に確認する
+        </label>
+    </div>
+</section>
+
+<!-- アプリ情報画面 -->
+<section id="aboutPage" class="settings-panel sub-page" hidden>
+    <div class="settings-header">
+        <button class="back-button" data-back="settingsPanel">← 戻る</button>
+        <h2>アプリ情報</h2>
+    </div>
+    <div class="settings-section">
+        <p>アプリ名：Categor</p>
+        <p>バージョン：<span id="appVersion"></span></p>
+    </div>
+</section>
+
+<!-- アップデート情報画面 -->
+<section id="updatePage" class="settings-panel sub-page" hidden>
+    <div class="settings-header">
+        <button class="back-button" data-back="settingsPanel">← 戻る</button>
+        <h2>アップデート情報</h2>
+    </div>
+    <div id="versionHistory"></div>
+</section>
+
+        <section class="panel" id="productPage">
             <div class="list-header">
     <h3 id="currentStoreName">買い物リスト</h3>
 
@@ -95,6 +158,7 @@
     <button type="submit" class="primary-button">商品を追加</button>
 </form>
 
+
 <nav class="filters">
     <div class="filter-buttons">
         <button class="filter active" data-filter="all">全部</button>
@@ -102,7 +166,43 @@
         <button class="filter" data-filter="completed">購入済み</button>
     </div>
 
+
+<!-- 並び替えフィルター -->
+<div class="sort-filter">
+    <button id="sortFilterToggle" type="button" aria-label="フィルター">
+    <svg viewBox="0 0 24 24" width="20" height="20"
+    fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round"
+    stroke-linejoin="round">
+    <path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/>
+</svg>
+    <span id="sortFilterArrow">⌄</span>
+</button>
+
+    
+<div id="sortFilterMenu" hidden>
+    <p class="sort-menu-title">並び替え</p>
+
+    <button type="button" class="sort-option" data-sort="added">
+        追加した順 <span class="sort-check"></span>
+    </button>
+
+    <button type="button" class="sort-option" data-sort="name">
+        五十音順 <span class="sort-check"></span>
+    </button>
+
+    <div class="sort-menu-divider"></div>
+
+    <label class="favorite-priority-label">
+        <input id="favoritePriority" type="checkbox">
+        お気に入りを優先表示
+    </label>
+</div>
+
+</div>
+
 </nav>
+
 
 
             <ul id="productList"></ul>
