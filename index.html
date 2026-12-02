@@ -84,10 +84,11 @@
     <div class="settings-section">
         <label>
             <input id="confirmProductDelete" type="checkbox" checked>
-            商品削除時に確認する
+            商品削除時に確認画面を表示する
         </label>
     </div>
 </section>
+
 
 <!-- アプリ情報画面 -->
 <section id="aboutPage" class="settings-panel sub-page" hidden>
@@ -95,11 +96,25 @@
         <button class="back-button" data-back="settingsPanel">← 戻る</button>
         <h2>アプリ情報</h2>
     </div>
+
     <div class="settings-section">
-        <p>アプリ名：Categor</p>
+        <p>アプリ名：Categol</p>
         <p>バージョン：<span id="appVersion"></span></p>
     </div>
+
+    <div class="settings-section">
+        <h3>フィードバック</h3>
+        <p>ご意見・ご要望、不具合の報告などをお待ちしています。</p>
+
+        <button
+            type="button"
+            id="feedbackButton"
+            class="settings-button">
+            フィードバックを送る
+        </button>
+    </div>
 </section>
+
 
 <!-- アップデート情報画面 -->
 <section id="updatePage" class="settings-panel sub-page" hidden>

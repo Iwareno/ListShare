@@ -34,7 +34,14 @@ const VERSION_HISTORY = [
             "バックアップ・復元機能の追加",
             "フィルターの追加",
         ]
-    }
+    },
+    {
+        version: "1.2.1",
+        date: "2026/12/2",
+        changes: [
+            "フィードバック機能の追加"
+        ]
+    },
 ];
 
 // バージョン履歴
@@ -1052,3 +1059,15 @@ sortOptions.forEach(button => {
         renderProducts();
     });
 });
+
+// フィードバックフォーム
+const feedbackButton = document.getElementById("feedbackButton");
+
+if (feedbackButton) {
+    feedbackButton.addEventListener("click", () => {
+        window.open(
+            "https://docs.google.com/forms/d/e/1FAIpQLScMpVv3GtIUNoRWCZqRJuTPRyO2l-glIv2NYPMsg2cHescHcw/viewform?usp=dialog",
+            "_blank"
+        );
+    });
+}
